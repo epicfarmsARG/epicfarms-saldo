@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epic Farms — Mi saldo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #EEE7D6;
+    --green: #0F3B2E;
+    --terra: #B8602B;
+    --gold: #F4D462;
+    --line: rgba(15,59,46,0.18);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--cream);
+    background-image: repeating-linear-gradient(135deg, rgba(15,59,46,0.025) 0px, rgba(15,59,46,0.025) 1px, transparent 1px, transparent 8px);
+    color: var(--green);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 64px;
+  }
+  .libreta {
+    width: 100%;
+    max-width: 420px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--terra);
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .titulo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 22px;
+    margin: 0 0 28px;
+  }
+  .card {
+    background: #FBF8F0;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px 24px;
+    position: relative;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 14px; bottom: 14px; left: 0;
+    width: 3px;
+    background: var(--terra);
+  }
+  .nombre {
+    font-size: 13px;
+    color: rgba(15,59,46,0.6);
+    margin: 0 0 2px;
+  }
+  .saldo-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(15,59,46,0.55);
+    margin: 18px 0 2px;
+  }
+  .saldo {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 600;
+    font-size: 52px;
+    line-height: 1.1;
+    margin: 0;
+  }
+  .saldo small {
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(15,59,46,0.5);
+    margin-left: 6px;
+  }
+  .acciones {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  button {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 4px;
+    padding: 13px 14px;
+    cursor: pointer;
+    flex: 1;
+    border: 1px solid var(--terra);
+    transition: opacity 0.15s;
+  }
+  button:active { opacity: 0.75; }
+  .btn-primary {
+    background: var(--terra);
+    color: #FBF8F0;
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--terra);
+  }
+  .panel {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--line);
+    display: none;
+  }
+  .panel.activo { display: block; }
+  label {
+    display: block;
+    font-size: 12px;
+    color: rgba(15,59,46,0.6);
+    margin-bottom: 6px;
+  }
+  input[type=number], input[type=text] {
+    width: 100%;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--green);
+    margin-bottom: 12px;
+  }
+  .confirmar {
+    width: 100%;
+    background: var(--green);
+    color: var(--cream);
+    border: 1px solid var(--green);
+  }
+  .info {
+    font-size: 13px;
+    line-height: 1.55;
+    color: rgba(15,59,46,0.75);
+  }
+  .ticket {
+    background: var(--gold);
+    border: 1px dashed var(--green);
+    border-radius: 4px;
+    padding: 14px;
+    margin-top: 12px;
+    display: none;
+  }
+  .ticket.activo { display: block; }
+  .ticket .ref {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .estado {
+    font-size: 13px;
+    margin-top: 10px;
+    min-height: 16px;
+  }
+  .estado.error { color: #993C1D; }
+  .estado.ok { color: #3B6D11; }
+  .historial {
+    margin-top: 28px;
+  }
+  .historial h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: 17px;
+    margin: 0 0 10px;
+  }
+  .mov {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .mov:last-child { border-bottom: none; }
+  .mov-izq { color: rgba(15,59,46,0.7); }
+  .mov-tipo { font-weight: 500; color: var(--green); }
+  .mov-monto { font-weight: 600; }
+  .mov-monto.carga { color: #3B6D11; }
+  .mov-monto.gasto { color: var(--terra); }
+  .pendiente-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--terra);
+    margin-left: 6px;
+  }
+  .vacio { font-size: 13px; color: rgba(15,59,46,0.5); padding: 8px 0; }
+  .cargando { font-size: 13px; color: rgba(15,59,46,0.5); }
+</style>
+</head>
+<body>
+<div class="libreta">
+  <p class="eyebrow" id="sedeLabel">Epic Farms</p>
+  <p class="titulo">Tu saldo en el club</p>
+
+  <div class="card">
+    <p class="nombre" id="nombreSocio">Cargando…</p>
+    <p class="saldo-label">Saldo disponible</p>
+    <p class="saldo" id="saldoNum">—<small>ARS</small></p>
+
+    <div class="acciones">
+      <button class="btn-primary" id="btnMP">Cargar con Mercado Pago</button>
+      <button class="btn-secondary" id="btnTransfer">Cargar por transferencia</button>
+    </div>
+
+    <div class="panel" id="panelMP">
+      <label for="montoMP">Monto a cargar (ARS)</label>
+      <input type="number" id="montoMP" inputmode="numeric" placeholder="Ej: 20000" min="1">
+      <button class="confirmar" id="confirmarMP">Ir a pagar</button>
+      <p class="estado" id="estadoMP"></p>
+    </div>
+
+    <div class="panel" id="panelTransfer">
+      <label for="montoTransfer">Monto que vas a transferir (ARS)</label>
+      <input type="number" id="montoTransfer" inputmode="numeric" placeholder="Ej: 20000" min="1">
+      <button class="confirmar" id="confirmarTransfer">Generar referencia</button>
+      <p class="estado" id="estadoTransfer"></p>
+      <div class="ticket" id="ticketTransfer">
+        <p class="info" style="margin:0 0 6px;">Transferí a:</p>
+        <p class="ref" id="aliasTexto">—</p>
+        <p class="info" style="margin:10px 0 4px;">Y poné esta referencia en el concepto:</p>
+        <p class="ref" id="refTexto">—</p>
+        <p class="info" style="margin-top:10px;">Tu saldo se acredita cuando el club confirme la transferencia.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="historial">
+    <h2>Últimos movimientos</h2>
+    <div id="listaHistorial"><p class="cargando">Cargando…</p></div>
+  </div>
+</div>
+
+<script>
+const EXEC_URL = 'https://script.google.com/macros/s/AKfycbxdq6a-iRv223N80CEaJGwQEWhYhqQQ1CldxaXijAjbOmg1oyngQPCHLtdTB8ANlHn2dg/exec';
+const ALIAS = { VILO: 'epic.nk', NUNEZ: 'singularclub' };
+
+const params = new URLSearchParams(window.location.search);
+const id = params.get('id');
+const sede = (params.get('sede') || '').toUpperCase();
+
+function fmt(n) {
+  return Number(n).toLocaleString('es-AR');
+}
+
+async function cargarSaldo() {
+  if (!id || !sede) {
+    document.getElementById('nombreSocio').textContent = 'Falta el enlace correcto (id y sede)';
+    return;
+  }
+  document.getElementById('sedeLabel').textContent = 'Epic Farms — ' + (sede === 'VILO' ? 'Vicente López' : 'Núñez');
+  const res = await fetch(`${EXEC_URL}?action=balance&id=${encodeURIComponent(id)}&sede=${sede}`).then(r => r.json());
+  if (res.error) {
+    document.getElementById('nombreSocio').textContent = 'No encontramos tu cuenta';
+    return;
+  }
+  document.getElementById('nombreSocio').textContent = res.nombre;
+  document.getElementById('saldoNum').innerHTML = `${fmt(res.saldo)}<small>ARS</small>`;
+}
+
+async function cargarHistorial() {
+  const cont = document.getElementById('listaHistorial');
+  if (!id || !sede) return;
+  const res = await fetch(`${EXEC_URL}?action=historial&id=${encodeURIComponent(id)}&sede=${sede}`).then(r => r.json());
+  const hist = res.historial || [];
+  if (hist.length === 0) {
+    cont.innerHTML = '<p class="vacio">Todavía no tenés movimientos.</p>';
+    return;
+  }
+  cont.innerHTML = hist.map(m => {
+    const fecha = new Date(m.fecha);
+    const fechaStr = isNaN(fecha) ? '' : fecha.toLocaleDateString('es-AR', { day: '2-digit', month: 'short' });
+    const esCarga = m.tipo === 'CARGA';
+    const signo = esCarga ? '+' : '−';
+    const pendiente = m.estado === 'PENDIENTE' ? '<span class="pendiente-tag">Pendiente</span>' : '';
+    return `<div class="mov">
+      <div class="mov-izq">${fechaStr}<br><span class="mov-tipo">${m.tipo === 'CARGA' ? 'Carga' : m.tipo === 'GASTO' ? 'Gasto' : 'Devolución'}</span> · ${m.medio}${pendiente}</div>
+      <div class="mov-monto ${esCarga ? 'carga' : 'gasto'}">${signo}$${fmt(m.monto)}</div>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('btnMP').addEventListener('click', () => {
+  document.getElementById('panelMP').classList.toggle('activo');
+  document.getElementById('panelTransfer').classList.remove('activo');
+});
+document.getElementById('btnTransfer').addEventListener('click', () => {
+  document.getElementById('panelTransfer').classList.toggle('activo');
+  document.getElementById('panelMP').classList.remove('activo');
+});
+
+document.getElementById('confirmarMP').addEventListener('click', async () => {
+  const monto = Number(document.getElementById('montoMP').value);
+  const estado = document.getElementById('estadoMP');
+  if (!monto || monto <= 0) { estado.textContent = 'Ingresá un monto válido.'; estado.className = 'estado error'; return; }
+  estado.textContent = 'Generando link de pago…';
+  estado.className = 'estado';
+  try {
+    const res = await fetch(EXEC_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'crear_preferencia_mp', sede, id, monto })
+    }).then(r => r.json());
+    if (res.error || !res.init_point) {
+      estado.textContent = 'No se pudo generar el pago. Probá de nuevo.';
+      estado.className = 'estado error';
+      return;
+    }
+    window.location.href = res.init_point;
+  } catch (e) {
+    estado.textContent = 'Error de conexión. Probá de nuevo.';
+    estado.className = 'estado error';
+  }
+});
+
+document.getElementById('confirmarTransfer').addEventListener('click', async () => {
+  const monto = Number(document.getElementById('montoTransfer').value);
+  const estado = document.getElementById('estadoTransfer');
+  if (!monto || monto <= 0) { estado.textContent = 'Ingresá un monto válido.'; estado.className = 'estado error'; return; }
+  estado.textContent = 'Generando referencia…';
+  estado.className = 'estado';
+  try {
+    const res = await fetch(EXEC_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'cargar_transferencia', sede, id, monto })
+    }).then(r => r.json());
+    if (res.error) {
+      estado.textContent = 'No se pudo generar la referencia.';
+      estado.className = 'estado error';
+      return;
+    }
+    estado.textContent = '';
+    document.getElementById('aliasTexto').textContent = ALIAS[sede] || 'Consultá el alias en el club';
+    document.getElementById('refTexto').textContent = res.referencia;
+    document.getElementById('ticketTransfer').classList.add('activo');
+  } catch (e) {
+    estado.textContent = 'Error de conexión. Probá de nuevo.';
+    estado.className = 'estado error';
+  }
+});
+
+cargarSaldo();
+cargarHistorial();
+</script>
+</body>
+</html>

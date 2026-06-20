@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epic Farms — Caja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #EEE7D6;
+    --green: #0F3B2E;
+    --terra: #B8602B;
+    --gold: #F4D462;
+    --line: rgba(15,59,46,0.18);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--cream);
+    background-image: repeating-linear-gradient(135deg, rgba(15,59,46,0.025) 0px, rgba(15,59,46,0.025) 1px, transparent 1px, transparent 8px);
+    color: var(--green);
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 64px;
+  }
+  .wrap { width: 100%; max-width: 460px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--terra); font-weight: 600; margin: 0 0 4px;
+  }
+  .titulo {
+    font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 22px; margin: 0 0 24px;
+  }
+  .card {
+    background: #FBF8F0; border: 1px solid var(--line); border-radius: 4px; padding: 22px 20px; margin-bottom: 16px;
+  }
+  label { display: block; font-size: 12px; color: rgba(15,59,46,0.6); margin-bottom: 6px; }
+  input, select {
+    width: 100%; font-family: 'Inter', sans-serif; font-size: 16px; padding: 11px 12px;
+    border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--green); margin-bottom: 12px;
+  }
+  button {
+    font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; border-radius: 4px;
+    padding: 12px 14px; cursor: pointer; border: 1px solid var(--terra); width: 100%;
+  }
+  button:active { opacity: 0.75; }
+  .btn-primary { background: var(--terra); color: #FBF8F0; }
+  .btn-secondary { background: transparent; color: var(--terra); }
+  .btn-baja { background: transparent; color: #993C1D; border-color: #993C1D; font-size: 12px; padding: 8px 10px; }
+  #panelStaff { display: none; }
+  #panelStaff.activo { display: block; }
+  #pinScreen.oculto { display: none; }
+  .resultado {
+    border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; margin-bottom: 8px; background: #fff;
+  }
+  .resultado .nombre { font-weight: 600; font-size: 14px; margin: 0 0 2px; }
+  .resultado .saldo { font-size: 13px; color: rgba(15,59,46,0.65); margin: 0 0 10px; }
+  .resultado .acciones { display: flex; gap: 8px; }
+  .resultado .acciones button { font-size: 12px; padding: 9px; }
+  .panel-gasto { display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .panel-gasto.activo { display: block; }
+  .estado { font-size: 13px; margin-top: 8px; min-height: 16px; }
+  .estado.error { color: #993C1D; }
+  .estado.ok { color: #3B6D11; }
+  h2 { font-family: 'Cormorant Garamond', serif; font-weight: 500; font-size: 17px; margin: 0 0 10px; }
+  .pend { border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; margin-bottom: 8px; background: #fff; }
+  .pend .top { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; }
+  .pend .sub { font-size: 12px; color: rgba(15,59,46,0.6); margin: 4px 0 10px; }
+  .vacio { font-size: 13px; color: rgba(15,59,46,0.5); padding: 6px 0; }
+  .salir { background: none; border: none; color: rgba(15,59,46,0.5); font-size: 12px; text-decoration: underline; width: auto; padding: 0; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Epic Farms</p>
+  <p class="titulo">Caja — saldo de socios</p>
+
+  <div id="pinScreen" class="card">
+    <label for="sedeSelect">Sede</label>
+    <select id="sedeSelect">
+      <option value="VILO">Vicente López</option>
+      <option value="NUNEZ">Núñez</option>
+    </select>
+    <label for="pinInput">PIN de staff</label>
+    <input type="password" id="pinInput" inputmode="numeric" placeholder="••••">
+    <button class="btn-primary" id="entrar">Entrar</button>
+    <p class="estado error" id="estadoPin"></p>
+  </div>
+
+  <div id="panelStaff">
+    <div class="card">
+      <label for="buscarInput">Buscar socio (nombre o ID)</label>
+      <input type="text" id="buscarInput" placeholder="Ej: Lucía">
+      <button class="btn-secondary" id="buscarBtn">Buscar</button>
+      <div id="resultados" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>Transferencias pendientes</h2>
+      <div id="pendientes"><p class="vacio">Cargando…</p></div>
+      <button class="btn-secondary" id="refrescarPend" style="margin-top:8px;">Actualizar lista</button>
+    </div>
+
+    <button class="salir" id="salir">Cambiar de sede / salir</button>
+  </div>
+</div>
+
+<script>
+const EXEC_URL = 'https://script.google.com/macros/s/AKfycbxdq6a-iRv223N80CEaJGwQEWhYhqQQ1CldxaXijAjbOmg1oyngQPCHLtdTB8ANlHn2dg/exec';
+let sede = '';
+let pin = '';
+
+function fmt(n) { return Number(n).toLocaleString('es-AR'); }
+
+document.getElementById('entrar').addEventListener('click', async () => {
+  const s = document.getElementById('sedeSelect').value;
+  const p = document.getElementById('pinInput').value;
+  const estado = document.getElementById('estadoPin');
+  if (!p) { estado.textContent = 'Ingresá el PIN.'; return; }
+  estado.textContent = 'Verificando…';
+  const res = await fetch(`${EXEC_URL}?action=pendientes&sede=${s}&pin=${encodeURIComponent(p)}`).then(r => r.json());
+  if (res.error) {
+    estado.textContent = 'PIN incorrecto.';
+    return;
+  }
+  sede = s; pin = p;
+  estado.textContent = '';
+  document.getElementById('pinScreen').classList.add('oculto');
+  document.getElementById('panelStaff').classList.add('activo');
+  mostrarPendientes(res.pendientes);
+});
+
+document.getElementById('salir').addEventListener('click', () => {
+  sede = ''; pin = '';
+  document.getElementById('pinInput').value = '';
+  document.getElementById('panelStaff').classList.remove('activo');
+  document.getElementById('pinScreen').classList.remove('oculto');
+});
+
+document.getElementById('buscarBtn').addEventListener('click', buscar);
+document.getElementById('buscarInput').addEventListener('keydown', e => { if (e.key === 'Enter') buscar(); });
+
+async function buscar() {
+  const q = document.getElementById('buscarInput').value;
+  const cont = document.getElementById('resultados');
+  cont.innerHTML = '<p class="vacio">Buscando…</p>';
+  const res = await fetch(`${EXEC_URL}?action=buscar&sede=${sede}&q=${encodeURIComponent(q)}&pin=${encodeURIComponent(pin)}`).then(r => r.json());
+  const lista = res.resultados || [];
+  if (lista.length === 0) {
+    cont.innerHTML = '<p class="vacio">Sin resultados.</p>';
+    return;
+  }
+  cont.innerHTML = lista.map(s => `
+    <div class="resultado" data-id="${s.id}">
+      <p class="nombre">${s.nombre}</p>
+      <p class="saldo">Saldo: $${fmt(s.saldo)} ARS</p>
+      <div class="acciones">
+        <button class="btn-primary toggle-gasto" data-id="${s.id}">Descontar gasto</button>
+        <button class="btn-baja dar-baja" data-id="${s.id}" data-nombre="${s.nombre}" data-saldo="${s.saldo}">Dar de baja</button>
+      </div>
+      <div class="panel-gasto" id="gasto-${s.id}">
+        <label>Monto a descontar (ARS)</label>
+        <input type="number" inputmode="numeric" id="monto-${s.id}" placeholder="Ej: 5000">
+        <button class="btn-secondary confirmar-gasto" data-id="${s.id}">Confirmar descuento</button>
+        <p class="estado" id="estado-${s.id}"></p>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('resultados').addEventListener('click', async (e) => {
+  const id = e.target.dataset.id;
+  if (e.target.classList.contains('toggle-gasto')) {
+    document.getElementById(`gasto-${id}`).classList.toggle('activo');
+  }
+  if (e.target.classList.contains('confirmar-gasto')) {
+    const monto = Number(document.getElementById(`monto-${id}`).value);
+    const estado = document.getElementById(`estado-${id}`);
+    if (!monto || monto <= 0) { estado.textContent = 'Ingresá un monto válido.'; estado.className = 'estado error'; return; }
+    estado.textContent = 'Procesando…';
+    estado.className = 'estado';
+    const res = await fetch(EXEC_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'gastar', sede, id, monto, medio: 'CAJA', pin })
+    }).then(r => r.json());
+    if (res.error) {
+      estado.textContent = res.error === 'saldo insuficiente' ? `Saldo insuficiente (tiene $${fmt(res.saldo)}).` : 'No se pudo procesar.';
+      estado.className = 'estado error';
+      return;
+    }
+    estado.textContent = `Listo. Nuevo saldo: $${fmt(res.nuevoSaldo)}.`;
+    estado.className = 'estado ok';
+    buscar();
+  }
+  if (e.target.classList.contains('dar-baja')) {
+    const nombre = e.target.dataset.nombre;
+    const saldo = e.target.dataset.saldo;
+    if (!confirm(`¿Dar de baja a ${nombre} y devolverle $${fmt(saldo)}?`)) return;
+    const res = await fetch(EXEC_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action: 'devolver_baja', sede, id, pin })
+    }).then(r => r.json());
+    if (res.error) { alert('No se pudo procesar la baja.'); return; }
+    alert(`Devuelto: $${fmt(res.montoDevuelto)}.`);
+    buscar();
+  }
+});
+
+document.getElementById('refrescarPend').addEventListener('click', async () => {
+  const res = await fetch(`${EXEC_URL}?action=pendientes&sede=${sede}&pin=${encodeURIComponent(pin)}`).then(r => r.json());
+  mostrarPendientes(res.pendientes);
+});
+
+function mostrarPendientes(lista) {
+  const cont = document.getElementById('pendientes');
+  lista = lista || [];
+  if (lista.length === 0) {
+    cont.innerHTML = '<p class="vacio">No hay transferencias pendientes.</p>';
+    return;
+  }
+  cont.innerHTML = lista.map(p => {
+    const fecha = new Date(p.fecha);
+    const fechaStr = isNaN(fecha) ? '' : fecha.toLocaleDateString('es-AR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    return `<div class="pend">
+      <div class="top"><span>${p.nombre}</span><span>$${fmt(p.monto)}</span></div>
+      <div class="sub">${fechaStr} · ref: ${p.referencia}</div>
+      <button class="btn-primary confirmar-transfer" data-fila="${p.fila}">Confirmar recepción</button>
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('pendientes').addEventListener('click', async (e) => {
+  if (!e.target.classList.contains('confirmar-transfer')) return;
+  const fila = e.target.dataset.fila;
+  e.target.disabled = true;
+  e.target.textContent = 'Confirmando…';
+  const res = await fetch(EXEC_URL, {
+    method: 'POST',
+    body: JSON.stringify({ action: 'confirmar_transferencia', sede, fila: Number(fila), pin })
+  }).then(r => r.json());
+  if (res.error) { alert('No se pudo confirmar.'); e.target.disabled = false; e.target.textContent = 'Confirmar recepción'; return; }
+  document.getElementById('refrescarPend').click();
+});
+</script>
+</body>
+</html>
